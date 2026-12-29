@@ -37,7 +37,7 @@ jobs:
         run: |
           snyk code test --severity-threshold=high
         env:
-          SNYK_TOKE: ${{ secrets.SYNK_TOKEN}}
+          SNYK_TOKEN: ${{ secrets.SYNK_TOKEN}}
 
     
       - name: Upload Artifact
