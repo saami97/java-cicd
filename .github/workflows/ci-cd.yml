@@ -59,7 +59,7 @@ jobs:
     needs: publish
     runs-on: [self-hosted, macOS]
     steps:
-      - uses: actions/checkout@v7ss
+      - uses: actions/checkout@v7
       - name: Deploy to Docker Desktop Kubernetes
         run: |
           REPO=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
