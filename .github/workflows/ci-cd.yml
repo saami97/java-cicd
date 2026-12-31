@@ -52,17 +52,21 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
 
   deploy:
     needs: publish
     runs-on: [self-hosted, macOS]
     steps:
-      - uses: actions/checkout@v7
-      - name: Deploy to Docker Desktop Kubernetes
+      - uses: actions/checkout@v7      
+      - name: Deploy with Helm
         run: |
-          REPO=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
-          sed "s|IMAGE_PLACEHOLDER|ghcr.io/$REPO:$GITHUB_SHA|" k8s/app.yaml |
-            kubectl --context docker-desktop apply -f -
-          kubectl --context docker-desktop rollout status deployment/app --timeout=120s
+          REPO=$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
+          helm upgrade --install app ./helm \
+            --kube-context docker-desktop \
+            --namespace java-app \
+            --create-namespace \
+            --set-string image.repository="ghcr.io/$REPO" \
+            --set-string image.tag="$GITHUB_SHA" \
+            --wait \
+            --timeout 120s
